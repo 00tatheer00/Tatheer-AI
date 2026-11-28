@@ -2,9 +2,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse, HTMLResponse
 from pydantic import BaseModel
 import llm, rag, whatsapp
 
@@ -23,9 +23,17 @@ def startup():
     print("Documents (data/ folder) ke hisse:", rag.build_index())
 
 
-@app.get("/")
-def home():
-    return FileResponse(Path(__file__).parent / "static" / "index.html")
+INDEX_HTML = (Path(__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
+
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    # WhatsApp preview ko poora link chahiye (https://domain/...), is liye apna domain khud daalte hain
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host", "")
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    if host and not host.startswith(("localhost", "127.")):
+        proto = "https"
+    return INDEX_HTML.replace("{{BASE}}", f"{proto}://{host}")
 
 
 @app.post("/api/chat")
