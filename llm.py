@@ -9,7 +9,8 @@ PROVIDERS = {
                    "baidu/ernie-5.5-flash-preview:free,openrouter/free"),
     "grok":       ("https://api.x.ai/v1",                                     "XAI_API_KEY",        "grok-4"),
     "groq":       ("https://api.groq.com/openai/v1",                          "GROQ_API_KEY",       "llama-3.3-70b-versatile"),
-    "gemini":     ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY",     "gemini-2.5-flash"),
+    "gemini":     ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY",
+                   "gemini-3.5-flash-lite,gemini-3.1-flash-lite"),  # 2.5-flash band ho chuka (404)
     "deepseek":   ("https://api.deepseek.com",                                "DEEPSEEK_API_KEY",   "deepseek-chat"),
 }
 
