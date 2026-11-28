@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tatheer AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<script src="/static/marked.min.js"></script>
+<script src="/static/purify.min.js"></script>
+<style>
+  :root { --bg:#ffffff; --side:#f7f7f8; --text:#1f2328; --muted:#6e7681; --line:#e5e7eb;
+          --bubble:#f1f3f5; --accent:#0f7b5f; --code:#f6f8fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#212121; --side:#171717; --text:#ececec; --muted:#a0a0a0; --line:#333;
+            --bubble:#303030; --accent:#19a37f; --code:#2b2b2b; } }
+  * { box-sizing:border-box }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+              font-family:Inter, "Noto Naskh Arabic", system-ui, sans-serif; }
+  .app { display:flex; height:100dvh }
+
+  /* ---------- Sidebar ---------- */
+  aside { width:260px; background:var(--side); display:flex; flex-direction:column; padding:12px; gap:8px;
+          border-right:1px solid var(--line) }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:600; padding:6px 8px }
+  .logo { width:28px; height:28px; border-radius:8px; background:var(--accent); color:#fff;
+          display:grid; place-items:center; font-weight:700 }
+  .new { border:1px solid var(--line); background:transparent; color:var(--text); border-radius:10px;
+         padding:10px; text-align:left; cursor:pointer; font:inherit }
+  .new:hover, .item:hover { background:var(--bubble) }
+  #list { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:2px }
+  .item { padding:8px 10px; border-radius:8px; cursor:pointer; font-size:14px; white-space:nowrap;
+          overflow:hidden; text-overflow:ellipsis; display:flex; justify-content:space-between; gap:6px }
+  .item.active { background:var(--bubble) }
+  .item .del { opacity:0; color:var(--muted); border:0; background:none; cursor:pointer }
+  .item:hover .del { opacity:1 }
+
+  /* ---------- Main ---------- */
+  main { flex:1; display:flex; flex-direction:column; min-width:0 }
+  .top { display:none; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line) }
+  .menu { background:none; border:0; color:var(--text); font-size:22px; cursor:pointer }
+  #chat { flex:1; overflow-y:auto }
+  .wrap { max-width:760px; margin:0 auto; padding:24px 16px }
+  .row { margin:18px 0; display:flex }
+  .row.user { justify-content:flex-end }
+  .user .b { background:var(--bubble); padding:10px 16px; border-radius:18px; max-width:80%; white-space:pre-wrap }
+  .assistant { gap:12px }
+  .assistant .logo { flex:none }
+  .assistant .b { flex:1; min-width:0; line-height:1.7 }
+  .b[dir="rtl"] { font-family:"Noto Naskh Arabic", serif; font-size:17px; line-height:2 }
+  .b p:first-child { margin-top:0 } .b p:last-child { margin-bottom:0 }
+  .b pre { background:var(--code); padding:12px; border-radius:10px; overflow-x:auto; direction:ltr; text-align:left }
+  .b code { font-family:ui-monospace, Consolas, monospace; font-size:13.5px }
+  .b table { border-collapse:collapse } .b td, .b th { border:1px solid var(--line); padding:6px 10px }
+  .tools { margin-top:6px } .tools button { background:none; border:0; color:var(--muted); cursor:pointer; font-size:13px }
+  .cursor::after { content:"▍"; animation:blink 1s infinite; color:var(--muted) }
+  @keyframes blink { 50% { opacity:0 } }
+
+  .hello { text-align:center; margin-top:14vh }
+  .hello h1 { font-size:28px; font-weight:600; margin:12px 0 24px }
+  .chips { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; max-width:640px; margin:0 auto }
+  .chip { border:1px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; text-align:left;
+          background:transparent; color:var(--text); font:inherit; font-size:14px }
+  .chip:hover { background:var(--bubble) }
+
+  /* ---------- Input ---------- */
+  .composer { max-width:760px; width:100%; margin:0 auto; padding:0 16px 14px }
+  .box { display:flex; align-items:flex-end; gap:8px; background:var(--bubble); border-radius:24px; padding:8px 8px 8px 18px }
+  textarea { flex:1; border:0; outline:0; resize:none; background:transparent; color:var(--text);
+             font:inherit; font-size:16px; max-height:200px; padding:8px 0 }
+  #send { width:38px; height:38px; border-radius:50%; border:0; background:var(--text); color:var(--bg);
+          font-size:18px; cursor:pointer; flex:none }
+  #send:disabled { opacity:.3; cursor:default }
+  .note { text-align:center; font-size:12px; color:var(--muted); margin-top:8px }
+
+  @media (max-width: 800px) {
+    aside { position:fixed; inset:0 auto 0 0; z-index:5; transform:translateX(-100%); transition:.2s }
+    aside.open { transform:none; box-shadow:0 0 40px #0006 }
+    .top { display:flex }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="brand"><div class="logo">T</div> Tatheer AI</div>
+    <button class="new" id="newBtn">＋ Naya chat</button>
+    <div id="list"></div>
+  </aside>
+
+  <main>
+    <div class="top"><button class="menu" id="menuBtn">☰</button><b>Tatheer AI</b></div>
+    <div id="chat"><div class="wrap" id="msgs"></div></div>
+    <div class="composer">
+      <form class="box" id="form">
+        <textarea id="q" rows="1" dir="auto" placeholder="Tatheer AI se kuch bhi poochein..."></textarea>
+        <button id="send" disabled>↑</button>
+      </form>
+      <div class="note">Tatheer AI ghalti kar sakta hai. Zaroori maloomat khud check kar lein.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const msgsEl = $('msgs'), q = $('q'), send = $('send');
+const rtl = t => /[؀-ۿ]/.test(t.slice(0, 200)) ? 'rtl' : 'auto';
+const md = t => DOMPurify.sanitize(marked.parse(t));
+const SUGGEST = ['Tatheer kaun hain?', 'Mujhe Python seekhne ka plan bana do',
+                 'دکان کا حساب کتاب کیسے رکھوں؟', 'Email likh do: client ko payment reminder'];
+
+// ---- Chats ko browser mein save karna ----
+let chats = load(), current = null, busy = false;
+function load() { try { return JSON.parse(localStorage.getItem('tatheer_chats')) || []; } catch { return []; } }
+function save() { try { localStorage.setItem('tatheer_chats', JSON.stringify(chats.slice(0, 50))); } catch {} }
+
+function renderList() {
+  $('list').innerHTML = '';
+  chats.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'item' + (c === current ? ' active' : '');
+    const t = document.createElement('span'); t.textContent = c.title; t.dir = 'auto';
+    const x = document.createElement('button'); x.className = 'del'; x.textContent = '✕';
+    x.onclick = e => { e.stopPropagation(); chats = chats.filter(o => o !== c); save();
+                       if (c === current) newChat(); else renderList(); };
+    d.append(t, x);
+    d.onclick = () => { current = c; renderChat(); $('side').classList.remove('open'); };
+    $('list').appendChild(d);
+  });
+}
+
+function bubble(role, text) {
+  const row = document.createElement('div'); row.className = 'row ' + role;
+  const b = document.createElement('div'); b.className = 'b'; b.dir = rtl(text);
+  if (role === 'user') b.textContent = text;
+  else {
+    row.innerHTML = '<div class="logo">T</div>';
+    b.innerHTML = md(text);
+  }
+  row.appendChild(b); msgsEl.appendChild(row);
+  return b;
+}
+
+function addTools(b, getText) {
+  const t = document.createElement('div'); t.className = 'tools';
+  const c = document.createElement('button'); c.textContent = '⧉ Copy';
+  c.onclick = () => { navigator.clipboard.writeText(getText()); c.textContent = '✓ Copied'; setTimeout(() => c.textContent = '⧉ Copy', 1500); };
+  t.appendChild(c); b.appendChild(t);
+}
+
+function renderChat() {
+  msgsEl.innerHTML = '';
+  if (!current || !current.messages.length) {
+    msgsEl.innerHTML = '<div class="hello"><div class="logo" style="margin:auto;width:48px;height:48px;font-size:22px">T</div><h1>Aaj main aap ki kya madad karun?</h1><div class="chips" id="chips"></div></div>';
+    SUGGEST.forEach(s => { const c = document.createElement('button'); c.className = 'chip'; c.textContent = s; c.dir = 'auto';
+                           c.onclick = () => ask(s); $('chips').appendChild(c); });
+  } else current.messages.forEach(m => { const b = bubble(m.role, m.content); if (m.role === 'assistant') addTools(b, () => m.content); });
+  renderList(); scrollDown();
+}
+
+function newChat() { current = null; renderChat(); q.focus(); }
+const scrollDown = () => $('chat').scrollTop = $('chat').scrollHeight;
+
+async function ask(text) {
+  if (busy || !text.trim()) return;
+  if (!current) { current = { title: text.slice(0, 40), messages: [] }; chats.unshift(current); }
+  const history = current.messages.slice();
+  current.messages.push({ role: 'user', content: text });
+  renderChat();
+  busy = true; send.disabled = true;
+
+  const b = bubble('assistant', ''); b.classList.add('cursor');
+  let answer = '';
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                         body: JSON.stringify({ message: text, history }) });
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      answer += dec.decode(value, { stream: true });
+      b.innerHTML = md(answer); b.dir = rtl(answer); scrollDown();
+    }
+  } catch (e) { answer += '\n\n⚠️ Server se rabta nahi ho saka.'; b.innerHTML = md(answer); }
+  b.classList.remove('cursor');
+  const msg = { role: 'assistant', content: answer };
+  current.messages.push(msg); addTools(b, () => msg.content);
+  save(); renderList(); busy = false; send.disabled = !q.value.trim();
+}
+
+$('form').onsubmit = e => { e.preventDefault(); const t = q.value; q.value = ''; q.style.height = ''; ask(t); };
+q.oninput = () => { send.disabled = busy || !q.value.trim(); q.style.height = 'auto'; q.style.height = q.scrollHeight + 'px'; };
+q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('form').requestSubmit(); } };
+$('newBtn').onclick = () => { newChat(); $('side').classList.remove('open'); };
+$('menuBtn').onclick = () => $('side').classList.toggle('open');
+renderChat();
+</script>
+</body>
+</html>

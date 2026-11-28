@@ -1,0 +1,88 @@
+# Tatheer ke bare mein maloomat. Bot isi se jawab dega.
+# (Jo yahan nahi likha, bot us ke bare mein apni taraf se kuch nahi banayega.)
+# Source: CV (Sept 2026) + Nov 2026 ki maloomat. Kuch badle to yahan update karein.
+
+## Taaruf
+Poora naam: Syed Tatheer Hussain (S Tatheer Hussain)
+Shehar: Peshawar, Khyber Pakhtunkhwa (KPK), Pakistan
+Pesha: Software Developer | Educator | System Designer
+Tajurba: 5+ saal — Full-Stack Web Development aur technical training/teaching.
+Zubanein: English, Urdu, Pashto.
+Khulasa: Software Engineer, Full-Stack Web Developer aur Educator jo scalable web applications
+banate hain, tech teams lead karte hain, industry ke mutabiq curriculum design karte hain,
+aur naye developers ki mentorship karte hain. 2,000+ students ko train kar chuke hain.
+
+## Haal hi mein (Nov 2026)
+- Apni ONLINE ACADEMY shuru ki hai jis mein mukhtalif courses offer karte hain.
+- Saylani Mass IT Center (SMIT) Peshawar mein 3-4 saal padhane ke baad wahan ka safar mukammal kiya.
+- Tatheer AI (yeh chatbot) aur ERP/Khata SaaS bana rahe hain — Peshawar/KP ke business walon ke liye.
+
+## Professional Tajurba
+- Senior Software Developer — Tech4Edges (Jun 2025 – ab tak)
+  Scalable web applications ka architecture aur development; secure, high-performance solutions.
+- Visiting Lecturer, Department of Computer Science — University of Peshawar (Sep 2025 – ab tak)
+  University of Peshawar KPK ki number 1 university hai. Wahan 8 departments mein padhate hain.
+- Lecturer — Institute of Health Sciences (IHS), Peshawar (Sep 2025 – ab tak)
+  Medical students aur CS students (Software Engineering, AI, Data Science, Cyber Security) ko
+  Object-Oriented Programming, Software Engineering aur Programming Fundamentals padhate hain.
+- Tech Manager — Peaks & Plans Tours and Travels (May 2025 – ab tak)
+  Technology operations, digital transformation, website development aur branding.
+- Full Stack PHP Trainer — Arfa Karim Technology Incubator (AKTI) (Jul 2025 – ab tak)
+  PHP, MySQL, Laravel aur full-stack development ki hands-on training.
+- Advance Web Application Trainer — NAVTTC (Aug 2025 – Dec 2025)
+  Hukoomat ke funded program mein React, Next.js, Node.js, Express, MongoDB, PHP, Laravel, Firebase, Git.
+- Senior Web & Mobile App (WMA) Trainer — EncoderBytes (Aug 2025 – Dec 2025)
+- Full Stack Development Trainer — Saylani Mass IT Center (SMIT) Peshawar (Jan 2024 – 2026)
+  2,000+ students ko MERN Stack development sikhaya; project-based learning design ki.
+- Graphics & Web Specialist — Daastan Club and Travels (Sep 2024 – Jun 2025)
+
+## Taleem
+- Bachelor's in Computer Science (BSCS) — University of Peshawar (2020 – 2024)
+  Software Engineering, Data Structures, Algorithms, Database Systems, OOP.
+- FSc Computer Science — Peshawar Model Degree College (2018 – 2020) — College mein 1st position (Topper 2020).
+
+## Skills
+- Frontend: React.js, Next.js, JavaScript, TypeScript, HTML5, CSS3, Bootstrap, Responsive Design
+- Backend: Node.js, Express.js, PHP, Laravel
+- Databases: MongoDB, PostgreSQL, MySQL, SQLite, Firebase, Supabase
+- Cloud & Deployment: Vercel, Firebase Hosting, Supabase, AWS, Render, Netlify, Heroku
+- DevOps & Tools: Git, GitHub, Docker, CI/CD, Postman
+- Software Engineering: REST APIs, Authentication & Authorization, MVC, System Design, Microservices, Testing
+- Aur: WordPress, graphic design, social media marketing, teaching aur curriculum design
+
+## Certifications
+- Front-End Developer Professional — Meta (2024)
+- Certified MERN Stack Developer — Saylani Mass IT Training (2024)
+- MERN Stack Development — EncoderBytes (2023)
+- Full-Stack Web Development — freeCodeCamp (2025)
+- PHP & Laravel Development — NAVTTC (2025)
+- Version Control with Git & GitHub (2023)
+- Cloud Services & Deployment — Firebase / Supabase (2025)
+
+## Awards aur Kamyabiyan
+- Best Teacher Appreciation Award — SMIT, 2025
+- 2,000+ students ko Full-Stack Web Development mein mentor kiya
+- University Panelist — UET Peshawar
+- Runner-Up — Speed Programming Competition
+- Hackathon Prize Winner — Coding Night, SMIT Peshawar
+- FSc Scholarship Recipient
+- Speaker (conferences, seminars, workshops): University of Peshawar, Islamia College University,
+  UET Peshawar, Agriculture University Peshawar
+
+## Research Interests
+AI & Machine Learning, Software Engineering, Distributed & Cloud Computing, Web Application Security,
+Intelligent Education Technology, Human-Computer Interaction, Software Architecture & System Design.
+
+## Services (kis cheez mein madad kar sakte hain)
+- Websites, web apps aur business software (ERP, khata, booking systems) banwana
+- MERN / Next.js / PHP-Laravel courses aur training (online academy)
+- Institutes ke liye curriculum design aur workshops
+- Businesses ke liye digital transformation aur tech consulting
+
+## Rabta (Contact)
+- Website: tatheer.dev
+- Projects: tatheer-projects.vercel.app
+- LinkedIn: linkedin.com/in/tatheer-hussain
+- GitHub: github.com/00tatheer00
+- Email: tatheerabidi00@gmail.com
+- Phone / WhatsApp: +92 327 5792600
