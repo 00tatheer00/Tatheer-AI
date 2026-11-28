@@ -25,9 +25,11 @@ uvicorn main:app --reload
 Browser mein http://localhost:8000 kholein.
 
 ---
-### Provider badalna
-`.env` mein `PROVIDER=` badlein: `openrouter` | `grok` | `gemini` | `groq` | `deepseek`, aur `MODEL=` mein us ka model.
-OpenRouter pe koi khaas free model chahiye to `MODEL=` mein us ka naam likhein (`:free` wale).
+### Kai AI providers (backup)
+Jitni keys daalein, utne backup: OpenRouter (free) → Grok → Groq → Gemini → DeepSeek.
+Ek fail/busy ho to bot khud agla try karta hai. Jis ki key khali ho woh skip.
+- Grok: `XAI_API_KEY` (console.x.ai pe credits chahiye), model `GROK_MODEL=` se badlein.
+- Tarteeb badalni ho to `PROVIDERS=grok,openrouter,...`
 
 ### Baad ke steps
 - **Zyada documents/PDFs:** `data/` folder mein daalein (rag.py khud parh lega).

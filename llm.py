@@ -4,14 +4,18 @@ from pathlib import Path
 from openai import OpenAI
 
 PROVIDERS = {
-    #  naam          base_url                                                   key ka env           default model
-    "grok":       ("https://api.x.ai/v1",                                     "XAI_API_KEY",        None),
-    "gemini":     ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY",     "gemini-2.5-flash"),
-    "groq":       ("https://api.groq.com/openai/v1",                          "GROQ_API_KEY",       "llama-3.3-70b-versatile"),
+    #  naam          base_url                                                   key ka env           default model(s), comma se kai
     "openrouter": ("https://openrouter.ai/api/v1",                            "OPENROUTER_API_KEY",
                    "baidu/ernie-5.5-flash-preview:free,openrouter/free"),
+    "grok":       ("https://api.x.ai/v1",                                     "XAI_API_KEY",        "grok-4"),
+    "groq":       ("https://api.groq.com/openai/v1",                          "GROQ_API_KEY",       "llama-3.3-70b-versatile"),
+    "gemini":     ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY",     "gemini-2.5-flash"),
     "deepseek":   ("https://api.deepseek.com",                                "DEEPSEEK_API_KEY",   "deepseek-chat"),
 }
+
+# Kis tarteeb se try karna hai. Jis provider ki key .env / Vercel mein nahi, woh khud skip.
+DEFAULT_ORDER = "openrouter,grok,groq,gemini,deepseek"
+
 
 ABOUT_FILE = Path(__file__).parent / "about_tatheer.txt"
 
@@ -37,16 +41,25 @@ Roman Urdu (misaal: "Tatheer kaun hain?") ka jawab Roman Urdu mein — English m
 """
 
 
-def _client():
-    provider = os.getenv("PROVIDER", "openrouter").lower()
-    base_url, key_env, default_model = PROVIDERS[provider]
-    key = os.getenv(key_env)
-    if not key:
-        raise RuntimeError(f"{key_env} .env file mein set nahi hai")
-    model = os.getenv("MODEL") or default_model
-    if not model:
-        raise RuntimeError(f"{provider} ke liye .env mein MODEL= likhein (provider ki website pe models ki list dekhein)")
-    return OpenAI(api_key=key, base_url=base_url, timeout=40, max_retries=0), model
+def _chain():
+    """[(provider, client, model), ...] — sirf woh providers jin ki key maujood hai."""
+    order = os.getenv("PROVIDERS") or os.getenv("PROVIDER", "") + "," + DEFAULT_ORDER
+    chain, seen = [], set()
+    for name in [n.strip().lower() for n in order.split(",") if n.strip()]:
+        if name in seen or name not in PROVIDERS:
+            continue
+        seen.add(name)
+        base_url, key_env, default_models = PROVIDERS[name]
+        key = os.getenv(key_env)
+        if not key:
+            continue
+        # Model: GROK_MODEL / OPENROUTER_MODEL waghera; purana MODEL= pehle provider ke liye
+        models = os.getenv(f"{name.upper()}_MODEL") or (os.getenv("MODEL") if not chain else None) or default_models
+        client = OpenAI(api_key=key, base_url=base_url, timeout=40, max_retries=0)
+        chain += [(name, client, m.strip()) for m in models.split(",") if m.strip()]
+    if not chain:
+        raise RuntimeError("Koi API key set nahi (OPENROUTER_API_KEY, XAI_API_KEY ...)")
+    return chain
 
 
 def _messages(history, user_msg, context=None):
@@ -62,20 +75,20 @@ def _messages(history, user_msg, context=None):
 
 def stream(history, user_msg, context=None):
     """Lafz ba lafz jawab (ChatGPT ki tarah typing).
-    MODEL mein comma se kai models: pehla fail/busy ho to agla try hota hai."""
-    client, model = _client()
-    models = [m.strip() for m in model.split(",") if m.strip()]
+    Pehla model fail/busy ho to agla try hota hai: OpenRouter free -> Grok -> Groq -> Gemini ..."""
+    chain = _chain()
     msgs = _messages(history, user_msg, context)
-    for i, m in enumerate(models):
+    for i, (provider, client, model) in enumerate(chain):
         started = False
         try:
-            for chunk in client.chat.completions.create(model=m, stream=True, temperature=0.6, messages=msgs):
+            for chunk in client.chat.completions.create(model=model, stream=True, temperature=0.6, messages=msgs):
                 if chunk.choices and chunk.choices[0].delta.content:
                     started = True
                     yield chunk.choices[0].delta.content
             return
-        except Exception:
-            if started or i == len(models) - 1:
+        except Exception as e:
+            print(f"[llm] {provider}/{model} fail: {str(e)[:150]}")
+            if started or i == len(chain) - 1:
                 raise  # jawab shuru ho chuka tha, ya koi aur model nahi bacha
 
 

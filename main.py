@@ -42,10 +42,11 @@ def chat(body: ChatIn):
         try:
             yield from llm.stream(body.history, body.message, rag.search(body.message))
         except Exception as e:
-            if "429" in str(e):
-                yield "\n\n⚠️ Free limit abhi poori ho gayi hai ya server busy hai. Thori dair baad dobara koshish karein."
+            print("[chat] sab providers fail:", e)  # asli error Vercel logs mein
+            if "key set nahi" in str(e):
+                yield "⚠️ Server pe koi API key set nahi. Vercel → Settings → Environment Variables check karein."
             else:
-                yield f"\n\n⚠️ Error: {e}"
+                yield "\n\n⚠️ Abhi saare AI servers busy hain ya free limit poori ho gayi hai. Thori dair baad dobara koshish karein."
     # In headers se server/CDN jawab ko rok kar ek saath nahi bhejta (streaming)
     return StreamingResponse(gen(), media_type="text/plain; charset=utf-8",
                              headers={"Cache-Control": "no-cache, no-transform",
