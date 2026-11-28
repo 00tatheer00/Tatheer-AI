@@ -38,4 +38,20 @@ def chat(body: ChatIn):
                 yield "\n\n⚠️ Free limit abhi poori ho gayi hai ya server busy hai. Thori dair baad dobara koshish karein."
             else:
                 yield f"\n\n⚠️ Error: {e}"
-    return StreamingResponse(gen(), media_type="text/plain; charset=utf-8")
+    # In headers se server/CDN jawab ko rok kar ek saath nahi bhejta (streaming)
+    return StreamingResponse(gen(), media_type="text/plain; charset=utf-8",
+                             headers={"Cache-Control": "no-cache, no-transform",
+                                      "X-Accel-Buffering": "no"})
+
+
+@app.get("/sw.js")
+def service_worker():
+    # Phone pe "Install app" ke liye service worker root se serve hona chahiye
+    return FileResponse(Path(__file__).parent / "static" / "sw.js",
+                        media_type="application/javascript")
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return FileResponse(Path(__file__).parent / "static" / "manifest.webmanifest",
+                        media_type="application/manifest+json")

@@ -2,195 +2,619 @@
 <html lang="ur">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Tatheer AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<meta name="description" content="Tatheer AI — Peshawar / KP ka apna AI assistant. Urdu, Pashto, English.">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1512" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tatheer AI">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="/static/marked.min.js"></script>
 <script src="/static/purify.min.js"></script>
 <style>
-  :root { --bg:#ffffff; --side:#f7f7f8; --text:#1f2328; --muted:#6e7681; --line:#e5e7eb;
-          --bubble:#f1f3f5; --accent:#0f7b5f; --code:#f6f8fa; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#212121; --side:#171717; --text:#ececec; --muted:#a0a0a0; --line:#333;
-            --bubble:#303030; --accent:#19a37f; --code:#2b2b2b; } }
-  * { box-sizing:border-box }
-  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
-              font-family:Inter, "Noto Naskh Arabic", system-ui, sans-serif; }
-  .app { display:flex; height:100dvh }
-
-  /* ---------- Sidebar ---------- */
-  aside { width:260px; background:var(--side); display:flex; flex-direction:column; padding:12px; gap:8px;
-          border-right:1px solid var(--line) }
-  .brand { display:flex; align-items:center; gap:8px; font-weight:600; padding:6px 8px }
-  .logo { width:28px; height:28px; border-radius:8px; background:var(--accent); color:#fff;
-          display:grid; place-items:center; font-weight:700 }
-  .new { border:1px solid var(--line); background:transparent; color:var(--text); border-radius:10px;
-         padding:10px; text-align:left; cursor:pointer; font:inherit }
-  .new:hover, .item:hover { background:var(--bubble) }
-  #list { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:2px }
-  .item { padding:8px 10px; border-radius:8px; cursor:pointer; font-size:14px; white-space:nowrap;
-          overflow:hidden; text-overflow:ellipsis; display:flex; justify-content:space-between; gap:6px }
-  .item.active { background:var(--bubble) }
-  .item .del { opacity:0; color:var(--muted); border:0; background:none; cursor:pointer }
-  .item:hover .del { opacity:1 }
-
-  /* ---------- Main ---------- */
-  main { flex:1; display:flex; flex-direction:column; min-width:0 }
-  .top { display:none; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line) }
-  .menu { background:none; border:0; color:var(--text); font-size:22px; cursor:pointer }
-  #chat { flex:1; overflow-y:auto }
-  .wrap { max-width:760px; margin:0 auto; padding:24px 16px }
-  .row { margin:18px 0; display:flex }
-  .row.user { justify-content:flex-end }
-  .user .b { background:var(--bubble); padding:10px 16px; border-radius:18px; max-width:80%; white-space:pre-wrap }
-  .assistant { gap:12px }
-  .assistant .logo { flex:none }
-  .assistant .b { flex:1; min-width:0; line-height:1.7 }
-  .b[dir="rtl"] { font-family:"Noto Naskh Arabic", serif; font-size:17px; line-height:2 }
-  .b p:first-child { margin-top:0 } .b p:last-child { margin-bottom:0 }
-  .b pre { background:var(--code); padding:12px; border-radius:10px; overflow-x:auto; direction:ltr; text-align:left }
-  .b code { font-family:ui-monospace, Consolas, monospace; font-size:13.5px }
-  .b table { border-collapse:collapse } .b td, .b th { border:1px solid var(--line); padding:6px 10px }
-  .tools { margin-top:6px } .tools button { background:none; border:0; color:var(--muted); cursor:pointer; font-size:13px }
-  .cursor::after { content:"▍"; animation:blink 1s infinite; color:var(--muted) }
-  @keyframes blink { 50% { opacity:0 } }
-
-  .hello { text-align:center; margin-top:14vh }
-  .hello h1 { font-size:28px; font-weight:600; margin:12px 0 24px }
-  .chips { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; max-width:640px; margin:0 auto }
-  .chip { border:1px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; text-align:left;
-          background:transparent; color:var(--text); font:inherit; font-size:14px }
-  .chip:hover { background:var(--bubble) }
-
-  /* ---------- Input ---------- */
-  .composer { max-width:760px; width:100%; margin:0 auto; padding:0 16px 14px }
-  .box { display:flex; align-items:flex-end; gap:8px; background:var(--bubble); border-radius:24px; padding:8px 8px 8px 18px }
-  textarea { flex:1; border:0; outline:0; resize:none; background:transparent; color:var(--text);
-             font:inherit; font-size:16px; max-height:200px; padding:8px 0 }
-  #send { width:38px; height:38px; border-radius:50%; border:0; background:var(--text); color:var(--bg);
-          font-size:18px; cursor:pointer; flex:none }
-  #send:disabled { opacity:.3; cursor:default }
-  .note { text-align:center; font-size:12px; color:var(--muted); margin-top:8px }
-
-  @media (max-width: 800px) {
-    aside { position:fixed; inset:0 auto 0 0; z-index:5; transform:translateX(-100%); transition:.2s }
-    aside.open { transform:none; box-shadow:0 0 40px #0006 }
-    .top { display:flex }
+/* =========================================================
+   Tokens (light / dark)
+   ========================================================= */
+:root {
+  --bg: #f6f8f7; --surface: #ffffff; --surface-2: #eef2f0; --surface-3: #e3e9e6;
+  --text: #0f1f1a; --text-2: #4b5d57; --text-3: #82938d; --line: #e1e7e4;
+  --brand: #0f8f6c; --brand-2: #16a67e; --brand-ink: #ffffff; --brand-soft: #dff3ec;
+  --user: #0f8f6c; --user-ink: #ffffff;
+  --code-bg: #0f1a17; --code-ink: #d8e6e1;
+  --shadow: 0 1px 2px rgba(16,40,32,.06), 0 8px 24px rgba(16,40,32,.08);
+  --shadow-lg: 0 24px 60px rgba(10,30,24,.18);
+  --radius: 18px; --side-w: 280px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1512; --surface: #111d19; --surface-2: #172621; --surface-3: #1f322b;
+    --text: #e7f0ec; --text-2: #a9bbb4; --text-3: #6f857d; --line: #1f2f29;
+    --brand: #19b088; --brand-2: #2fd3a4; --brand-ink: #04120d; --brand-soft: #123329;
+    --user: #19b088; --user-ink: #04120d;
+    --code-bg: #07100d; --code-ink: #d8e6e1;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-lg: 0 24px 60px rgba(0,0,0,.5);
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1512; --surface: #111d19; --surface-2: #172621; --surface-3: #1f322b;
+  --text: #e7f0ec; --text-2: #a9bbb4; --text-3: #6f857d; --line: #1f2f29;
+  --brand: #19b088; --brand-2: #2fd3a4; --brand-ink: #04120d; --brand-soft: #123329;
+  --user: #19b088; --user-ink: #04120d;
+  --code-bg: #07100d; --code-ink: #d8e6e1;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg: 0 24px 60px rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+
+/* =========================================================
+   Base
+   ========================================================= */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font-family: Inter, "Noto Naskh Arabic", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg { display: block; }
+.app { display: flex; height: 100dvh; overflow: hidden; }
+.icon-btn { width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent;
+  display: grid; place-items: center; color: var(--text-2); transition: background .15s, color .15s, transform .1s; }
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn:active { transform: scale(.94); }
+.logo { width: 34px; height: 34px; border-radius: 11px; flex: none; position: relative;
+  background: linear-gradient(135deg, #16a67e, #0b5c47); display: grid; place-items: center;
+  box-shadow: 0 4px 14px rgba(15,143,108,.35); }
+.logo svg { width: 60%; height: 60%; }
+
+/* =========================================================
+   Sidebar
+   ========================================================= */
+aside { width: var(--side-w); flex: none; background: var(--surface); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; transition: margin .3s var(--ease), transform .3s var(--ease); z-index: 30; }
+.app.side-closed aside { margin-left: calc(-1 * var(--side-w)); }
+.side-head { display: flex; align-items: center; gap: 10px; padding: 16px 14px 10px;
+  padding-top: max(16px, env(safe-area-inset-top)); }
+.brand-name { font-weight: 700; font-size: 17px; letter-spacing: -.01em; flex: 1; }
+.brand-name small { display: block; font-weight: 500; font-size: 11.5px; color: var(--text-3); letter-spacing: 0; }
+.new-chat { margin: 6px 12px 10px; display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  border-radius: 14px; border: 0; background: var(--brand); color: var(--brand-ink); font-weight: 600;
+  box-shadow: 0 6px 18px rgba(15,143,108,.28); transition: transform .12s, filter .15s; }
+.new-chat:hover { filter: brightness(1.06); }
+.new-chat:active { transform: scale(.98); }
+.search { margin: 0 12px 8px; position: relative; }
+.search input { width: 100%; padding: 10px 12px 10px 36px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; outline: none; }
+.search input:focus { border-color: var(--brand); }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-3); }
+#list { flex: 1; overflow-y: auto; padding: 4px 8px 8px; }
+.group { font-size: 11.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase;
+  letter-spacing: .06em; padding: 14px 10px 6px; }
+.item { display: flex; align-items: center; gap: 8px; padding: 10px 10px; border-radius: 12px;
+  cursor: pointer; font-size: 14px; color: var(--text-2); transition: background .15s; animation: fadeIn .25s var(--ease); }
+.item:hover { background: var(--surface-2); color: var(--text); }
+.item.active { background: var(--brand-soft); color: var(--text); font-weight: 500; }
+.item span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .del { opacity: 0; width: 28px; height: 28px; border: 0; background: none; border-radius: 8px;
+  color: var(--text-3); display: grid; place-items: center; }
+.item:hover .del, .item.active .del { opacity: 1; }
+.item .del:hover { background: var(--surface-3); color: #e5484d; }
+.empty-list { padding: 24px 12px; text-align: center; color: var(--text-3); font-size: 13px; }
+.side-foot { border-top: 1px solid var(--line); padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex; gap: 6px; align-items: center; }
+.side-foot .who { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2);
+  padding: 6px; border-radius: 12px; border: 0; background: none; text-align: left; }
+.side-foot .who:hover { background: var(--surface-2); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-3); display: grid; place-items: center;
+  font-weight: 700; color: var(--brand); font-size: 13px; }
+.backdrop { display: none; }
+
+/* =========================================================
+   Main
+   ========================================================= */
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+.topbar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; min-height: 60px;
+  padding-top: max(10px, env(safe-area-inset-top)); position: relative; z-index: 5; }
+.topbar .title { flex: 1; display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; }
+.topbar .title .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .title .logo { width: 28px; height: 28px; border-radius: 9px; display: none; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); font-weight: 500; }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+
+#chat { flex: 1; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+.wrap { max-width: 780px; margin: 0 auto; padding: 8px 20px 24px; }
+
+/* ---------- Welcome ---------- */
+.hello { min-height: calc(100dvh - 240px); display: flex; flex-direction: column; justify-content: center;
+  align-items: center; text-align: center; padding: 20px 0; animation: rise .5s var(--ease); }
+.hero-logo { width: 72px; height: 72px; border-radius: 22px; position: relative; }
+.hero-logo::after { content: ""; position: absolute; inset: -18px; border-radius: 40px; z-index: -1;
+  background: radial-gradient(circle, rgba(22,166,126,.35), transparent 70%); animation: pulse 3s ease-in-out infinite; }
+.hello h1 { font-size: clamp(26px, 5vw, 34px); font-weight: 700; letter-spacing: -.02em; margin: 22px 0 6px; }
+.hello h1 .grad { background: linear-gradient(90deg, var(--brand), var(--brand-2)); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+.hello p { color: var(--text-2); margin: 0 0 28px; font-size: 15.5px; }
+.hello .ur { font-family: "Noto Naskh Arabic", serif; font-size: 17px; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; max-width: 640px; }
+.card { text-align: left; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface);
+  box-shadow: var(--shadow); transition: transform .2s var(--ease), border-color .2s; display: flex; gap: 12px; align-items: flex-start;
+  opacity: 0; animation: rise .5s var(--ease) forwards; }
+.card:nth-child(2) { animation-delay: .06s } .card:nth-child(3) { animation-delay: .12s } .card:nth-child(4) { animation-delay: .18s }
+.card:hover { transform: translateY(-2px); border-color: var(--brand); }
+.card .em { font-size: 20px; line-height: 1; width: 38px; height: 38px; border-radius: 12px; background: var(--brand-soft);
+  display: grid; place-items: center; flex: none; }
+.card b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.card small { color: var(--text-3); font-size: 12.5px; }
+.card [dir="rtl"] { font-family: "Noto Naskh Arabic", serif; }
+
+/* ---------- Messages ---------- */
+.msg { display: flex; gap: 12px; margin: 22px 0; animation: rise .35s var(--ease); }
+.msg.user { justify-content: flex-end; }
+.msg.user .bubble { background: var(--user); color: var(--user-ink); padding: 11px 16px; border-radius: 20px 20px 6px 20px;
+  max-width: min(80%, 600px); white-space: pre-wrap; word-wrap: break-word; line-height: 1.55; box-shadow: var(--shadow); }
+.msg.user .bubble[dir="rtl"] { border-radius: 20px 20px 20px 6px; }
+.msg.bot .logo { width: 32px; height: 32px; margin-top: 2px; }
+.msg.bot .body { flex: 1; min-width: 0; }
+.msg.bot .name { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 6px 0 6px; }
+.content { line-height: 1.75; font-size: 15.5px; word-wrap: break-word; }
+[dir="rtl"] { font-family: "Noto Naskh Arabic", Inter, serif; }
+.content[dir="rtl"], .bubble[dir="rtl"] { font-size: 17px; line-height: 2; }
+.content > :first-child { margin-top: 0 } .content > :last-child { margin-bottom: 0 }
+.content p { margin: 0 0 .8em; }
+.content h1, .content h2, .content h3 { line-height: 1.35; margin: 1.1em 0 .5em; letter-spacing: -.01em; }
+.content h1 { font-size: 1.35em } .content h2 { font-size: 1.2em } .content h3 { font-size: 1.07em }
+.content ul, .content ol { padding-inline-start: 1.4em; margin: 0 0 .8em; }
+.content li { margin: .25em 0; }
+.content li::marker { color: var(--brand); }
+.content a { color: var(--brand); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--brand) 40%, transparent); }
+.content strong { font-weight: 650; }
+.content blockquote { margin: 0 0 .8em; padding: 4px 14px; border-inline-start: 3px solid var(--brand); color: var(--text-2);
+  background: var(--surface-2); border-radius: 0 10px 10px 0; }
+.content :not(pre) > code { background: var(--surface-2); padding: .15em .4em; border-radius: 6px; font-size: .88em;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace; direction: ltr; unicode-bidi: isolate; }
+.content pre { position: relative; background: var(--code-bg); color: var(--code-ink); border-radius: 14px; margin: 0 0 1em;
+  direction: ltr; text-align: left; overflow: hidden; border: 1px solid var(--line); }
+.content pre .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px 8px 16px;
+  font-size: 12px; color: #8aa39a; background: rgba(255,255,255,.04); font-family: Inter, sans-serif; }
+.content pre .bar button { border: 0; background: none; color: #8aa39a; font-size: 12px; display: flex; gap: 6px; align-items: center;
+  padding: 4px 8px; border-radius: 8px; }
+.content pre .bar button:hover { background: rgba(255,255,255,.08); color: #fff; }
+.content pre code { display: block; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.6;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+.content table { border-collapse: collapse; width: 100%; margin: 0 0 1em; font-size: .93em; display: block; overflow-x: auto; }
+.content th, .content td { border: 1px solid var(--line); padding: 8px 12px; text-align: start; }
+.content th { background: var(--surface-2); font-weight: 600; }
+.content hr { border: 0; border-top: 1px solid var(--line); margin: 1.2em 0; }
+
+/* typing caret + dots */
+.caret { display: inline-block; width: .5em; height: 1.05em; margin-inline-start: 2px; vertical-align: -.15em;
+  border-radius: 2px; background: var(--brand); animation: blink 1s steps(1) infinite; }
+.dots { display: inline-flex; gap: 5px; padding: 10px 0; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); opacity: .35; animation: bounce 1.2s infinite var(--ease); }
+.dots i:nth-child(2) { animation-delay: .15s } .dots i:nth-child(3) { animation-delay: .3s }
+.thinking { font-size: 13px; color: var(--text-3); margin-inline-start: 10px; animation: fadeIn .4s; }
+
+.actions { display: flex; gap: 2px; margin-top: 8px; opacity: 0; transition: opacity .2s; }
+.msg.bot:hover .actions, .msg.bot.last .actions { opacity: 1; }
+.actions button { border: 0; background: none; color: var(--text-3); width: 32px; height: 32px; border-radius: 10px;
+  display: grid; place-items: center; transition: background .15s, color .15s; }
+.actions button:hover { background: var(--surface-2); color: var(--text); }
+.error-note { color: #e5484d; }
+
+/* ---------- Composer ---------- */
+.composer { padding: 6px 16px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); position: relative; }
+.composer::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; pointer-events: none;
+  background: linear-gradient(to top, var(--bg), transparent); }
+.box { max-width: 780px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 26px; padding: 7px 7px 7px 18px; box-shadow: var(--shadow);
+  transition: border-color .2s, box-shadow .2s; }
+.box:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent), var(--shadow); }
+textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--text);
+  font: inherit; font-size: 16px; line-height: 1.5; max-height: 180px; padding: 9px 0; }
+textarea::placeholder { color: var(--text-3); }
+#send { width: 42px; height: 42px; border-radius: 50%; border: 0; flex: none; display: grid; place-items: center;
+  background: var(--brand); color: var(--brand-ink); transition: transform .15s var(--ease), opacity .2s, background .2s; }
+#send:disabled { opacity: .35; cursor: default; }
+#send:not(:disabled):active { transform: scale(.9); }
+#send .stop { display: none; }
+#send.busy .go { display: none; } #send.busy .stop { display: block; }
+#send.busy { background: var(--text); color: var(--bg); opacity: 1; }
+.note { text-align: center; font-size: 11.5px; color: var(--text-3); margin-top: 8px; }
+
+#toBottom { position: absolute; left: 50%; bottom: 100%; margin-bottom: 8px; transform: translateX(-50%) translateY(10px);
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text-2);
+  display: grid; place-items: center; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: all .25s var(--ease); }
+#toBottom.show { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+
+.toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg);
+  padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; pointer-events: none; transition: all .3s var(--ease); z-index: 60; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+
+#install { display: none; }
+
+/* =========================================================
+   Animations
+   ========================================================= */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: .35; } 40% { transform: translateY(-6px); opacity: 1; } }
+@keyframes pulse { 50% { transform: scale(1.12); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* =========================================================
+   Mobile — app jaisa
+   ========================================================= */
+@media (max-width: 860px) {
+  aside { position: fixed; inset: 0 auto 0 0; width: min(86vw, 320px); transform: translateX(-105%); box-shadow: none;
+    border-right: 0; border-radius: 0 24px 24px 0; }
+  .app.side-closed aside { margin-left: 0; }
+  .app.side-open aside { transform: none; box-shadow: var(--shadow-lg); }
+  .backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 25; opacity: 0; pointer-events: none;
+    transition: opacity .3s; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+  .app.side-open .backdrop { opacity: 1; pointer-events: auto; }
+  .topbar { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line); }
+  .topbar .title { justify-content: center; }
+  .topbar .title .logo { display: grid; }
+  .topbar .status { display: none; }
+  .wrap { padding: 4px 14px 18px; }
+  .cards { grid-template-columns: 1fr; gap: 10px; }
+  .card:nth-child(n+4) { display: none; }
+  .hello { min-height: calc(100dvh - 200px); }
+  .hello h1 { margin-top: 18px; }
+  .msg { margin: 18px 0; }
+  .msg.bot { display: block; }
+  .msg.bot > .logo { float: left; width: 26px; height: 26px; border-radius: 8px; margin: 0 8px 0 0; }
+  .msg.bot .name { line-height: 26px; margin: 0 0 8px; }
+  .msg.user .bubble { max-width: 86%; }
+  .actions { opacity: 1; }
+  .composer { padding: 6px 10px 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .note { display: none; }
+}
+@media (min-width: 861px) { #menuNewTop { display: none; } }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
+  <div class="backdrop" id="backdrop"></div>
+
   <aside id="side">
-    <div class="brand"><div class="logo">T</div> Tatheer AI</div>
-    <button class="new" id="newBtn">＋ Naya chat</button>
+    <div class="side-head">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 7h12M12 7v11"/></svg></div>
+      <div class="brand-name">Tatheer AI<small>Peshawar ka apna AI</small></div>
+      <button class="icon-btn" id="closeSide" title="Sidebar band karein">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+      </button>
+    </div>
+    <button class="new-chat" id="newBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Naya chat
+    </button>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Chats mein dhoondein">
+    </label>
     <div id="list"></div>
+    <div class="side-foot">
+      <button class="who" id="aboutBtn"><span class="avatar">ST</span><span>Tatheer ke bare mein</span></button>
+      <button class="icon-btn" id="install" title="App install karein">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="Theme badlein">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
   </aside>
 
   <main>
-    <div class="top"><button class="menu" id="menuBtn">☰</button><b>Tatheer AI</b></div>
+    <div class="topbar">
+      <button class="icon-btn" id="menuBtn" title="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
+      </button>
+      <div class="title">
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 7h12M12 7v11"/></svg></div>
+        <span class="t" id="chatTitle">Tatheer AI</span>
+        <span class="status"><i></i>Online</span>
+      </div>
+      <button class="icon-btn" id="menuNewTop" title="Naya chat">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      </button>
+    </div>
+
     <div id="chat"><div class="wrap" id="msgs"></div></div>
+
     <div class="composer">
+      <button id="toBottom" title="Neeche jayein">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+      </button>
       <form class="box" id="form">
-        <textarea id="q" rows="1" dir="auto" placeholder="Tatheer AI se kuch bhi poochein..."></textarea>
-        <button id="send" disabled>↑</button>
+        <textarea id="q" rows="1" dir="auto" placeholder="Kuch bhi poochein…  ·  هر څه وپوښتئ" enterkeyhint="send"></textarea>
+        <button id="send" type="submit" disabled title="Bhejein">
+          <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+          <svg class="stop" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+        </button>
       </form>
       <div class="note">Tatheer AI ghalti kar sakta hai. Zaroori maloomat khud check kar lein.</div>
     </div>
   </main>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-const msgsEl = $('msgs'), q = $('q'), send = $('send');
-const rtl = t => /[؀-ۿ]/.test(t.slice(0, 200)) ? 'rtl' : 'auto';
-const md = t => DOMPurify.sanitize(marked.parse(t));
-const SUGGEST = ['Tatheer kaun hain?', 'Mujhe Python seekhne ka plan bana do',
-                 'دکان کا حساب کتاب کیسے رکھوں؟', 'Email likh do: client ko payment reminder'];
+const app = $('app'), msgsEl = $('msgs'), chatEl = $('chat'), q = $('q'), send = $('send');
+const isMobile = () => matchMedia('(max-width: 860px)').matches;
+const rtl = t => /[؀-ۿ]/.test((t || '').slice(0, 300)) ? 'rtl' : 'auto';
+const LOGO = '<div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 7h12M12 7v11"/></svg></div>';
+const ICON = {
+  copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg>',
+  redo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
+  share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m-5 5 5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  del: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg>',
+};
+const SUGGEST = [
+  { em: '👨‍🏫', t: 'Tatheer kaun hain?', s: 'Un ka kaam, skills aur rabta' },
+  { em: '📒', t: 'دکان کا حساب کیسے رکھوں؟', s: 'Roz ka khata asaan tareeqe se', rtl: true },
+  { em: '💻', t: 'MERN stack seekhne ka plan', s: '3 mahine ka roadmap bana do' },
+  { em: '✉️', t: 'Client ko payment reminder', s: 'Shaista email likh do' },
+];
 
-// ---- Chats ko browser mein save karna ----
-let chats = load(), current = null, busy = false;
-function load() { try { return JSON.parse(localStorage.getItem('tatheer_chats')) || []; } catch { return []; } }
-function save() { try { localStorage.setItem('tatheer_chats', JSON.stringify(chats.slice(0, 50))); } catch {} }
-
-function renderList() {
-  $('list').innerHTML = '';
-  chats.forEach(c => {
-    const d = document.createElement('div');
-    d.className = 'item' + (c === current ? ' active' : '');
-    const t = document.createElement('span'); t.textContent = c.title; t.dir = 'auto';
-    const x = document.createElement('button'); x.className = 'del'; x.textContent = '✕';
-    x.onclick = e => { e.stopPropagation(); chats = chats.filter(o => o !== c); save();
-                       if (c === current) newChat(); else renderList(); };
-    d.append(t, x);
-    d.onclick = () => { current = c; renderChat(); $('side').classList.remove('open'); };
-    $('list').appendChild(d);
+// ---------- helpers ----------
+marked.setOptions({ breaks: true, gfm: true });
+const md = t => DOMPurify.sanitize(marked.parse(t || ''));
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1800); }
+function copyText(t, btn) {
+  navigator.clipboard.writeText(t).then(() => {
+    if (btn) { const old = btn.innerHTML; btn.innerHTML = ICON.check; setTimeout(() => btn.innerHTML = old, 1400); }
+    toast('Copy ho gaya ✓');
   });
 }
+function decorateCode(root) {
+  root.querySelectorAll('pre').forEach(pre => {
+    if (pre.querySelector('.bar')) return;
+    const code = pre.querySelector('code');
+    const lang = ((code && code.className.match(/language-(\w+)/)) || [])[1] || 'code';
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const l = document.createElement('span'); l.textContent = lang;
+    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = ICON.copy + '<span>Copy</span>';
+    b.onclick = () => copyText(code ? code.innerText : pre.innerText, null);
+    bar.append(l, b); pre.prepend(bar);
+  });
+  root.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+}
 
-function bubble(role, text) {
-  const row = document.createElement('div'); row.className = 'row ' + role;
-  const b = document.createElement('div'); b.className = 'b'; b.dir = rtl(text);
-  if (role === 'user') b.textContent = text;
-  else {
-    row.innerHTML = '<div class="logo">T</div>';
-    b.innerHTML = md(text);
-  }
+// ---------- storage ----------
+let chats = load(), current = null, busy = false, controller = null;
+function load() { try { return JSON.parse(localStorage.getItem('tatheer_chats')) || []; } catch { return []; } }
+function save() { try { localStorage.setItem('tatheer_chats', JSON.stringify(chats.slice(0, 80))); } catch {} }
+
+// ---------- theme ----------
+function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+try { applyTheme(localStorage.getItem('tatheer_theme')); } catch {}
+$('themeBtn').onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark'
+                                                       : matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = dark ? 'light' : 'dark'; applyTheme(next);
+  try { localStorage.setItem('tatheer_theme', next); } catch {}
+};
+
+// ---------- sidebar ----------
+function openSide(open) {
+  if (isMobile()) { app.classList.toggle('side-open', open); app.classList.remove('side-closed'); }
+  else { app.classList.toggle('side-closed', !open); }
+}
+$('menuBtn').onclick = () => openSide(isMobile() ? !app.classList.contains('side-open') : app.classList.contains('side-closed'));
+$('closeSide').onclick = () => openSide(false);
+$('backdrop').onclick = () => openSide(false);
+if (!isMobile()) $('menuBtn').style.visibility = 'hidden';
+app.addEventListener('transitionend', () => { if (!isMobile()) $('menuBtn').style.visibility = app.classList.contains('side-closed') ? 'visible' : 'hidden'; });
+// mobile: left edge se swipe karke sidebar kholna
+let sx = null;
+document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (sx === null || !isMobile()) return;
+  const dx = e.changedTouches[0].clientX - sx;
+  if (sx < 30 && dx > 70) openSide(true);
+  if (app.classList.contains('side-open') && dx < -70) openSide(false);
+  sx = null;
+}, { passive: true });
+
+function groupName(ts) {
+  const d = (Date.now() - (ts || 0)) / 864e5;
+  return d < 1 ? 'Aaj' : d < 2 ? 'Kal' : d < 7 ? 'Is hafte' : 'Pehle';
+}
+function renderList() {
+  const f = $('search').value.trim().toLowerCase();
+  const list = $('list'); list.innerHTML = '';
+  const shown = chats.filter(c => !f || c.title.toLowerCase().includes(f) || c.messages.some(m => m.content.toLowerCase().includes(f)));
+  if (!shown.length) { list.innerHTML = '<div class="empty-list">' + (f ? 'Koi chat nahi mili' : 'Abhi koi chat nahi.<br>Pehla sawal poochein ✨') + '</div>'; return; }
+  let last = '';
+  shown.forEach(c => {
+    const g = groupName(c.updated);
+    if (g !== last) { const h = document.createElement('div'); h.className = 'group'; h.textContent = g; list.appendChild(h); last = g; }
+    const d = document.createElement('div'); d.className = 'item' + (c === current ? ' active' : '');
+    const t = document.createElement('span'); t.textContent = c.title; t.dir = 'auto';
+    const x = document.createElement('button'); x.className = 'del'; x.innerHTML = ICON.del; x.title = 'Delete';
+    x.onclick = e => { e.stopPropagation(); chats = chats.filter(o => o !== c); save(); if (c === current) newChat(); else renderList(); toast('Chat delete ho gayi'); };
+    d.append(t, x);
+    d.onclick = () => { if (busy) return; current = c; renderChat(); openSide(false); };
+    list.appendChild(d);
+  });
+}
+$('search').oninput = renderList;
+
+// ---------- messages ----------
+function userMsg(text) {
+  const row = document.createElement('div'); row.className = 'msg user';
+  const b = document.createElement('div'); b.className = 'bubble'; b.dir = rtl(text); b.textContent = text;
   row.appendChild(b); msgsEl.appendChild(row);
-  return b;
 }
-
-function addTools(b, getText) {
-  const t = document.createElement('div'); t.className = 'tools';
-  const c = document.createElement('button'); c.textContent = '⧉ Copy';
-  c.onclick = () => { navigator.clipboard.writeText(getText()); c.textContent = '✓ Copied'; setTimeout(() => c.textContent = '⧉ Copy', 1500); };
-  t.appendChild(c); b.appendChild(t);
+function botMsg() {
+  const row = document.createElement('div'); row.className = 'msg bot';
+  row.innerHTML = LOGO + '<div class="body"><div class="name">Tatheer AI</div><div class="content"></div><div class="actions"></div></div>';
+  msgsEl.appendChild(row);
+  return { row, content: row.querySelector('.content'), actions: row.querySelector('.actions') };
 }
-
+function addActions(el, msg, isLast) {
+  el.actions.innerHTML = '';
+  const mk = (icon, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = icon; b.title = title; b.onclick = () => fn(b); el.actions.appendChild(b); };
+  mk(ICON.copy, 'Copy', b => copyText(msg.content, b));
+  if (navigator.share) mk(ICON.share, 'Share', () => navigator.share({ text: msg.content }).catch(() => {}));
+  if (isLast) mk(ICON.redo, 'Dobara likho', () => regenerate());
+}
 function renderChat() {
   msgsEl.innerHTML = '';
+  $('chatTitle').textContent = current ? current.title : 'Tatheer AI';
+  $('chatTitle').dir = 'auto';
   if (!current || !current.messages.length) {
-    msgsEl.innerHTML = '<div class="hello"><div class="logo" style="margin:auto;width:48px;height:48px;font-size:22px">T</div><h1>Aaj main aap ki kya madad karun?</h1><div class="chips" id="chips"></div></div>';
-    SUGGEST.forEach(s => { const c = document.createElement('button'); c.className = 'chip'; c.textContent = s; c.dir = 'auto';
-                           c.onclick = () => ask(s); $('chips').appendChild(c); });
-  } else current.messages.forEach(m => { const b = bubble(m.role, m.content); if (m.role === 'assistant') addTools(b, () => m.content); });
-  renderList(); scrollDown();
+    msgsEl.innerHTML = `<div class="hello">
+      <div class="logo hero-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 7h12M12 7v11"/></svg></div>
+      <h1>Assalam o Alaikum, <span class="grad">main Tatheer AI hun</span></h1>
+      <p>Urdu, Pashto ya English — jaise chahein poochein. <span class="ur">آپ کی کیا مدد کروں؟</span></p>
+      <div class="cards" id="cards"></div></div>`;
+    SUGGEST.forEach(s => {
+      const c = document.createElement('button'); c.className = 'card'; c.type = 'button';
+      c.innerHTML = `<span class="em">${s.em}</span><span><b ${s.rtl ? 'dir="rtl"' : ''}></b><small></small></span>`;
+      c.querySelector('b').textContent = s.t; c.querySelector('small').textContent = s.s;
+      c.onclick = () => ask(s.t); $('cards').appendChild(c);
+    });
+  } else {
+    const n = current.messages.length;
+    current.messages.forEach((m, i) => {
+      if (m.role === 'user') return userMsg(m.content);
+      const el = botMsg(); el.content.dir = rtl(m.content); el.content.innerHTML = md(m.content);
+      decorateCode(el.content); addActions(el, m, i === n - 1);
+      if (i === n - 1) el.row.classList.add('last');
+    });
+  }
+  renderList(); scrollDown(true);
+}
+function newChat() { if (busy) stop(); current = null; renderChat(); if (!isMobile()) q.focus(); }
+$('newBtn').onclick = () => { newChat(); openSide(false); };
+$('menuNewTop').onclick = newChat;
+$('aboutBtn').onclick = () => { openSide(false); ask('Tatheer kaun hain? Un ke kaam, skills aur rabta ke bare mein batao.'); };
+
+// ---------- scrolling ----------
+const nearBottom = () => chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 120;
+let stick = true;
+function scrollDown(force) { if (force || stick) { chatEl.style.scrollBehavior = 'auto'; chatEl.scrollTop = chatEl.scrollHeight; chatEl.style.scrollBehavior = ''; } }
+chatEl.addEventListener('scroll', () => { stick = nearBottom(); $('toBottom').classList.toggle('show', !stick); }, { passive: true });
+$('toBottom').onclick = () => { stick = true; chatEl.scrollTo({ top: chatEl.scrollHeight, behavior: 'smooth' }); };
+
+// ---------- typewriter: jawab ek saath aaye tab bhi lafz-ba-lafz dikhe ----------
+function typewriter(el) {
+  let target = '', shown = 0, done = false, raf = 0, last = 0, resolveEnd;
+  const ended = new Promise(r => resolveEnd = r);
+  function paint(text, caret) {
+    let html = md(text);
+    if (caret) html = /(<\/[a-z0-9]+>\s*)+$/i.test(html)
+      ? html.replace(/((?:<\/[a-z0-9]+>\s*)+)$/i, '<span class="caret"></span>$1')
+      : html + '<span class="caret"></span>';
+    el.content.innerHTML = html; el.content.dir = rtl(text);
+  }
+  function tick(now) {
+    const dt = Math.min(64, now - (last || now)); last = now;
+    const backlog = target.length - shown;
+    if (backlog > 0) {
+      // Raftaar: chhote jawab aaram se, lambe jawab tez (lekin hamesha smooth)
+      const cps = Math.min(900, Math.max(55, backlog * 2.2));
+      shown = Math.min(target.length, shown + Math.max(1, Math.round(cps * dt / 1000)));
+      // lafz adhoora na kate
+      let cut = shown; while (cut < target.length && /\S/.test(target[cut]) && cut - shown < 12) cut++;
+      paint(target.slice(0, cut), true); scrollDown();
+    }
+    if (done && shown >= target.length) { paint(target, false); resolveEnd(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  return {
+    push(t) { target += t; if (!raf) raf = requestAnimationFrame(tick); },
+    finish() { done = true; if (!raf) raf = requestAnimationFrame(tick); return ended; },
+    skip() { shown = target.length; },
+    get text() { return target; },
+  };
 }
 
-function newChat() { current = null; renderChat(); q.focus(); }
-const scrollDown = () => $('chat').scrollTop = $('chat').scrollHeight;
+// ---------- ask ----------
+function setBusy(b) {
+  busy = b; send.classList.toggle('busy', b);
+  send.disabled = !b && !q.value.trim(); send.title = b ? 'Rokein' : 'Bhejein';
+}
+function stop() { if (controller) controller.abort(); }
 
-async function ask(text) {
-  if (busy || !text.trim()) return;
-  if (!current) { current = { title: text.slice(0, 40), messages: [] }; chats.unshift(current); }
-  const history = current.messages.slice();
-  current.messages.push({ role: 'user', content: text });
-  renderChat();
-  busy = true; send.disabled = true;
+async function ask(text, isRegen) {
+  text = (text || '').trim();
+  if (busy || !text) return;
+  if (!current) { current = { title: text.slice(0, 48), messages: [], updated: Date.now() }; chats.unshift(current); }
+  if (!isRegen) current.messages.push({ role: 'user', content: text });
+  const history = current.messages.slice(0, -1);
+  renderChat(); stick = true;
 
-  const b = bubble('assistant', ''); b.classList.add('cursor');
-  let answer = '';
+  const el = botMsg(); el.row.classList.add('last');
+  el.content.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="thinking">Soch raha hun…</span>';
+  scrollDown(true);
+  setBusy(true);
+  controller = new AbortController();
+  const tw = typewriter(el);
+  let got = false;
   try {
     const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                         body: JSON.stringify({ message: text, history }) });
+      body: JSON.stringify({ message: text, history }), signal: controller.signal });
+    if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
     const reader = r.body.getReader(), dec = new TextDecoder();
     for (;;) {
       const { done, value } = await reader.read(); if (done) break;
-      answer += dec.decode(value, { stream: true });
-      b.innerHTML = md(answer); b.dir = rtl(answer); scrollDown();
+      const chunk = dec.decode(value, { stream: true });
+      if (chunk) { got = true; tw.push(chunk); }
     }
-  } catch (e) { answer += '\n\n⚠️ Server se rabta nahi ho saka.'; b.innerHTML = md(answer); }
-  b.classList.remove('cursor');
-  const msg = { role: 'assistant', content: answer };
-  current.messages.push(msg); addTools(b, () => msg.content);
-  save(); renderList(); busy = false; send.disabled = !q.value.trim();
+  } catch (e) {
+    if (e.name === 'AbortError') { tw.skip(); if (!got) tw.push('_Jawab rok diya gaya._'); }
+    else tw.push((got ? '\n\n' : '') + '⚠️ Server se rabta nahi ho saka. Internet check karein aur dobara koshish karein.');
+  }
+  await tw.finish();
+  const msg = { role: 'assistant', content: tw.text };
+  current.messages.push(msg); current.updated = Date.now();
+  chats = [current, ...chats.filter(c => c !== current)];
+  decorateCode(el.content); addActions(el, msg, true);
+  save(); renderList(); setBusy(false); controller = null;
+}
+function regenerate() {
+  if (busy || !current) return;
+  const msgs = current.messages;
+  if (msgs.length && msgs[msgs.length - 1].role === 'assistant') msgs.pop();
+  const lastUser = msgs[msgs.length - 1];
+  if (lastUser && lastUser.role === 'user') ask(lastUser.content, true);
 }
 
-$('form').onsubmit = e => { e.preventDefault(); const t = q.value; q.value = ''; q.style.height = ''; ask(t); };
-q.oninput = () => { send.disabled = busy || !q.value.trim(); q.style.height = 'auto'; q.style.height = q.scrollHeight + 'px'; };
-q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('form').requestSubmit(); } };
-$('newBtn').onclick = () => { newChat(); $('side').classList.remove('open'); };
-$('menuBtn').onclick = () => $('side').classList.toggle('open');
+// ---------- composer ----------
+function resize() { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 180) + 'px'; q.dir = rtl(q.value); }
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if (busy) return stop();
+  const t = q.value; q.value = ''; resize(); setBusy(false); ask(t);
+  if (isMobile()) q.blur();
+};
+q.oninput = () => { resize(); if (!busy) send.disabled = !q.value.trim(); };
+q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isMobile()) { e.preventDefault(); $('form').requestSubmit(); } };
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); newChat(); } });
+
+// ---------- install as app (PWA) ----------
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('install').style.display = 'grid'; });
+$('install').onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $('install').style.display = 'none'; };
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
 renderChat();
 </script>
 </body>
