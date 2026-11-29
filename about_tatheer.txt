@@ -70,13 +70,15 @@ aur naye developers ki mentorship karte hain. 2,000+ students ko train kar chuke
   Software Engineering, Data Structures, Algorithms, Database Systems, OOP.
 - FSc Computer Science — Peshawar Model Degree College (2018 – 2020) — College mein 1st position (Topper 2020).
 
-## Skills
-- Frontend: React.js, Next.js, JavaScript, TypeScript, HTML5, CSS3, Bootstrap, Responsive Design
-- Backend: Node.js, Express.js, PHP, Laravel
-- Databases: MongoDB, PostgreSQL, MySQL, SQLite, Firebase, Supabase
-- Cloud & Deployment: Vercel, Firebase Hosting, Supabase, AWS, Render, Netlify, Heroku
-- DevOps & Tools: Git, GitHub, Docker, CI/CD, Postman
-- Software Engineering: REST APIs, Authentication & Authorization, MVC, System Design, Microservices, Testing
+## Skills (tech stack — portfolio tatheer-projects.vercel.app aur CV se)
+- Frontend: React, TypeScript, JavaScript, Next.js, Vite, HTML5, CSS3, Sass, Tailwind CSS, Bootstrap, Material UI,
+  Framer Motion, React Query, Redux Toolkit, Responsive Design
+- Backend: Node.js, Express.js, NestJS, PHP, Laravel, REST APIs, GraphQL, WebSockets, JWT, OAuth, Zod (validation)
+- Databases: MySQL, PostgreSQL, MongoDB, Redis, Prisma (ORM), SQLite, Firebase, Supabase, XAMPP
+- DevOps & Cloud: Docker, Nginx, Linux, AWS, CI/CD, Vercel, Render, Netlify, Heroku, Firebase Hosting
+- Testing: Jest, Playwright
+- Tools: Git, GitHub, Postman, VS Code
+- Software Engineering: Authentication & Authorization (RBAC), MVC, System Design, Microservices, API design
 - Aur: WordPress, graphic design, social media marketing, teaching aur curriculum design
 
 ## Certifications
