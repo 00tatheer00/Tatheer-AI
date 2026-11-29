@@ -264,13 +264,15 @@ textarea::placeholder { color: var(--text-3); }
 #mic:hover { background: var(--surface-2); color: var(--brand); }
 #mic:active { transform: scale(.9); }
 #mic[hidden] { display: none; }
-.recbar { display: none; flex: 1; align-items: center; gap: 10px; min-height: 42px; }
+.recbar { display: none; flex: 1 1 0; min-width: 0; align-items: center; gap: 10px; min-height: 42px; }
 .box.rec textarea, .box.rec #mic, .box.rec #send { display: none; }
 .box.rec .recbar { display: flex; }
 .box.rec { border-color: #e5484d; box-shadow: 0 0 0 4px rgba(229,72,77,.14), var(--shadow); }
 .recbar .rdot { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; flex: none; animation: recPulse 1.2s infinite; }
 .recbar .rtime { font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: var(--text-2); min-width: 38px; }
-.recbar canvas { flex: 1; height: 34px; min-width: 0; }
+/* canvas ko absolute rakha: us ki andar ki chaurai layout ko phailaa na sake (Safari fix) */
+.recbar .wavewrap { flex: 1 1 0; min-width: 0; height: 34px; position: relative; overflow: hidden; }
+.recbar .wavewrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
 .recbar .rbtn { width: 42px; height: 42px; border-radius: 50%; border: 0; flex: none; display: grid; place-items: center; }
 .recbar .rcancel { background: var(--surface-2); color: var(--text-2); }
 .recbar .rdone { background: var(--brand); color: var(--brand-ink); box-shadow: 0 4px 14px rgba(15,143,108,.35); }
@@ -286,7 +288,8 @@ textarea::placeholder { color: var(--text-3); }
 .box.stt .sttnote i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--brand); border-top-color: transparent;
   animation: spin .8s linear infinite; }
 .box.stt #mic, .box.stt #send { opacity: .35; pointer-events: none; }
-.box { position: relative; }
+.box { position: relative; min-width: 0; width: 100%; overflow: hidden; }
+.recbar .rbtn, .recbar .rdot, .recbar .rtime { flex: none; }
 .box.flash { animation: flash .8s var(--ease); }
 .box.live #mic { background: #e5484d; color: #fff; animation: recPulse 1.2s infinite; }
 @keyframes recPulse { 0% { box-shadow: 0 0 0 0 rgba(229,72,77,.5); } 70% { box-shadow: 0 0 0 10px rgba(229,72,77,0); } 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0); } }
@@ -344,7 +347,10 @@ textarea::placeholder { color: var(--text-3); }
   .actions { opacity: 1; }
   .composer { padding: 6px 10px 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   .note { display: none; }
+  .box.rec { padding-left: 7px; }
+  .recbar { gap: 8px; }
 }
+@media (max-width: 340px) { .recbar .rdot { display: none; } }
 @media (min-width: 861px) { #menuNewTop { display: none; } }
 </style>
 </head>
@@ -410,7 +416,7 @@ textarea::placeholder { color: var(--text-3); }
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
           </button>
           <span class="rdot"></span><span class="rtime" id="recTime">0:00</span>
-          <canvas id="wave"></canvas>
+          <div class="wavewrap"><canvas id="wave"></canvas></div>
           <button type="button" class="rbtn rdone" id="recDone" title="Ho gaya">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
           </button>
