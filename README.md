@@ -54,3 +54,8 @@ Ek fail/busy ho to bot khud agla try karta hai. Jis ki key khali ho woh skip.
 ### Note
 - `.env` file kabhi GitHub pe upload na karein (key leak ho jayegi). `.gitignore` is se bachata hai.
 - Free OpenRouter: rozana ~50 sawal sab visitors ke liye mila kar.
+
+### 🎤 Awaz (mic)
+Mic dabayein, bolein, ✓ dabayein — Gemini sun kar text box mein likh deta hai (Urdu, Pashto, English, mix).
+Is ke liye `GEMINI_API_KEY` zaroori hai. Key na ho to browser ki apni (kamzor) speech recognition chalti hai.
+Model badalna ho to `VOICE_MODEL=` (default: gemini-3.1-flash-lite).

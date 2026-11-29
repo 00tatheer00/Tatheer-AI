@@ -6,10 +6,11 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse, HTMLResponse
 from pydantic import BaseModel
-import llm, rag, whatsapp
+import llm, rag, whatsapp, voice
 
 app = FastAPI(title="Tatheer AI")
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+app.include_router(voice.router)
 app.include_router(whatsapp.router)   # WhatsApp (baad mein) — abhi koi asar nahi
 
 
@@ -51,6 +52,12 @@ def chat(body: ChatIn):
     return StreamingResponse(gen(), media_type="text/plain; charset=utf-8",
                              headers={"Cache-Control": "no-cache, no-transform",
                                       "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/config")
+def config():
+    # Browser ko batata hai ke server pe awaz (Gemini) mojood hai ya nahi
+    return {"voice": voice.available()}
 
 
 @app.get("/sw.js")
