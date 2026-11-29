@@ -86,6 +86,6 @@ Intelligent Education Technology, Human-Computer Interaction, Software Architect
 - GitHub: github.com/00tatheer00
 - Email: tatheerabidi00@gmail.com
 - WhatsApp / Phone: 0327 5792600 (+92 327 5792600)
-- WhatsApp pe seedha message: https://wa.me/923275792600
-  (Jab koi rabta, website banwana, course, training ya kaam ka poochhe to yeh WhatsApp link zaroor do —
-   markdown link ki shakal mein: [WhatsApp pe message karein](https://wa.me/923275792600))
+- WhatsApp link: https://wa.me/923275792600
+  (Yeh number/link SIRF tab do jab user khud rabta, contact, number ya WhatsApp poochhe.
+   Har jawab mein khud se mat daalo. Dena ho to markdown link: [WhatsApp pe message karein](https://wa.me/923275792600))

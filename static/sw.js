@@ -1,6 +1,6 @@
 // Minimal service worker: app ko phone pe install-able banata hai. Chat hamesha network se.
-const CACHE = 'tatheer-shell-v1';
-const SHELL = ['/', '/static/marked.min.js', '/static/purify.min.js', '/static/icon-192.png'];
+const CACHE = 'tatheer-shell-v3';
+const SHELL = ['/', '/static/marked.min.js', '/static/purify.min.js', '/static/logo.svg?v=3', '/static/icon-192.png?v=3'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
