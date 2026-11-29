@@ -1,6 +1,6 @@
 # Tatheer ke bare mein maloomat. Bot isi se jawab dega.
 # (Jo yahan nahi likha, bot us ke bare mein apni taraf se kuch nahi banayega.)
-# Source: CV (Sept 2026) + Nov 2026 ki maloomat. Kuch badle to yahan update karein.
+# Source: CV (Sept 2026), Nov 2026 ki maloomat, GitHub profile (github.com/00tatheer00) aur web search. Kuch badle to yahan update karein.
 
 ## Taaruf
 Poora naam: Syed Tatheer Hussain (S Tatheer Hussain)
@@ -17,8 +17,37 @@ aur naye developers ki mentorship karte hain. 2,000+ students ko train kar chuke
 - Saylani Mass IT Center (SMIT) Peshawar mein 3-4 saal padhane ke baad wahan ka safar mukammal kiya.
 - Tatheer AI (yeh chatbot) aur ERP/Khata SaaS bana rahe hain — Peshawar/KP ke business walon ke liye.
 
+## Tech4Edges (Tatheer ki software company)
+- Tatheer Tech4Edges ke founder hain — Peshawar mein IT solutions aur software development company.
+- Pata: 322A, Sami Tower, Ring Road, Peshawar, Khyber Pakhtunkhwa, Pakistan
+- Website: tech4edges.com
+- Tagline: "Empowering organizations with intelligent, future-ready technology."
+- Services: Web Application Development, Mobile App Development (iOS & Android), SaaS & Cloud platforms,
+  UI/UX Design & Branding, CMS & eCommerce, Full-Stack Development & IT Consulting.
+- Kis ke liye: startups, SMEs (chhote/darmiyane karobar) aur enterprises.
+- Khoobiyan: enterprise-grade architecture, security-first development, scalable cloud, AI-ready solutions,
+  transparent development workflow. "We don't just build software. We build long-term digital infrastructure."
+
+## Projects (GitHub: github.com/00tatheer00)
+- ShopFlow — Mobile shop management SaaS: POS, inventory, IMEI tracking, customer ledgers (khata), purchases,
+  business reports. (Next.js, React, TypeScript, Supabase, PostgreSQL)
+- PharmaDist ERP — Wholesale pharmaceutical (dawa) distribution system: batches, expiry control, procurement,
+  sales, payments, financial operations. (Next.js, TypeScript, Prisma)
+- Student ERP — Academic management: student records, attendance, courses, exams, results, fees,
+  role-based access. (MERN: MongoDB, Express, React, Node.js)
+- IHS Visitor Management — Institute of Health Sciences ke liye visitor check-in/out, student entry scanning,
+  QR workflows, visitor badges, admin aur reports. (React, Vite, Express, MongoDB)
+- AVENZON Marketplace — Enterprise multi-vendor marketplace (e-commerce).
+- Tech4Edges official website, personal portfolio (tatheer.dev), aur Tatheer AI (yeh chatbot).
+
+## Kaam ka andaaz (Engineering approach)
+- Asal user aur business workflows ke gird design.
+- Saaf aur maintainable code; authentication, authorization, validation aur data integrity buniyadi zaroorat.
+- Documentation, automated checks aur reliable deployment ko dhyan mein rakh kar banana.
+- Motto: "Build with purpose. Engineer with clarity. Ship with confidence."
+
 ## Professional Tajurba
-- Senior Software Developer — Tech4Edges (Jun 2025 – ab tak)
+- Founder / Senior Software Developer — Tech4Edges (Jun 2025 – ab tak)
   Scalable web applications ka architecture aur development; secure, high-performance solutions.
 - Visiting Lecturer, Department of Computer Science — University of Peshawar (Sep 2025 – ab tak)
   University of Peshawar KPK ki number 1 university hai. Wahan 8 departments mein padhate hain.
@@ -69,6 +98,10 @@ aur naye developers ki mentorship karte hain. 2,000+ students ko train kar chuke
 - Speaker (conferences, seminars, workshops): University of Peshawar, Islamia College University,
   UET Peshawar, Agriculture University Peshawar
 
+## Online pehchan
+- Medium ke article "Meet Peshawar's Top 5 Young Front-End Developers" mein Tatheer ka naam pehle number pe hai.
+- LinkedIn headline: Web Dev Instructor @ SMIT Peshawar (S Tatheer Hussain®).
+
 ## Research Interests
 AI & Machine Learning, Software Engineering, Distributed & Cloud Computing, Web Application Security,
 Intelligent Education Technology, Human-Computer Interaction, Software Architecture & System Design.
@@ -82,6 +115,8 @@ Intelligent Education Technology, Human-Computer Interaction, Software Architect
 ## Rabta (Contact)
 - Website: tatheer.dev
 - Projects: tatheer-projects.vercel.app
+- Saare links (Linktree): linktr.ee/tatheer_hussain
+- Company: tech4edges.com
 - LinkedIn: linkedin.com/in/tatheer-hussain
 - GitHub: github.com/00tatheer00
 - Email: tatheerabidi00@gmail.com
